@@ -9,7 +9,7 @@ The system acts as an encrypted entry point, ensuring that only authorized perso
 ## Architectural Objectives
 
 1.  **Identity Orchestration**: Integration with Firebase Authentication to provide enterprise-grade Single Sign-On (SSO) capabilities via Google Identity Services.
-2.  **Granular Authorization**: A robust Role-Based Access Control (RBAC) model that interacts with a high-performance TiDB Cloud instance for persistent role storage.
+2.  **Granular Authorization**: A robust Role-Based Access Control (RBAC) model that interacts with a high-performance Supabase instance for persistent role storage.
 3.  **Security Isolation**: Implementation of Next.js Server Actions to ensure that database credentials and private business logic are executed exclusively in a secure server environment, preventing exposure to the client-side bundle.
 4.  **Premium Interface Design**: A sophisticated user experience built with Next.js 15, Tailwind CSS v4, and Framer Motion, adhering to high-end professional aesthetic standards.
 
@@ -21,7 +21,7 @@ The platform is engineered using a modern, scalable technology stack:
 -   **Styling Engine**: Tailwind CSS v4 (PostCSS integrated)
 -   **Animation Library**: Framer Motion
 -   **Authentication Provider**: Firebase Authentication (Google SSO)
--   **Database**: TiDB Cloud (Distributed MySQL-compatible architecture)
+-   **Database**: Supabase (PostgreSQL-based Backend-as-a-Service)
 -   **Iconography**: Lucide React
 -   **Deployment**: Vercel (Edge Runtime compatible)
 
@@ -48,7 +48,7 @@ graph TD
         AuthGate -- Yes --> Token[Generate JWT / Auth State Change]
     end
 
-    subgraph "Authorization Layer (TiDB Cloud)"
+    subgraph "Authorization Layer (Supabase)"
         Token --> Query[verifyRole: Query admin_roles Table]
         Query --> RoleCheck{Role Found in Database?}
         
@@ -74,12 +74,12 @@ graph TD
 
 1.  **User Initiation**: The user accesses the gateway and triggers the authentication process using Google SSO.
 2.  **Identity Verification**: Firebase Authentication handles the secure token exchange and returns the user's identity.
-3.  **Strategic Authorization**: The `verifyRole` server action performs a secure lookup in the TiDB Cloud database to determine the user's specific access tier.
+3.  **Strategic Authorization**: The `verifyRole` server action performs a secure lookup in the Supabase database to determine the user's specific access tier.
 4.  **Intelligent Redirection**: Based on the `isAdmin` boolean returned by the database lookup, users are routed to either the high-level management console (Urban Response) or the operational field module (Urban Guard).
 
 ## Database Integration
 
-The platform utilizes a TiDB Cloud database for high-availability role management. The core schema focuses on the `admin_roles` table:
+The platform utilizes a Supabase database for high-availability role management. The core schema focuses on the `admin_roles` table:
 
 | Column | Type | Description |
 | :--- | :--- | :--- |
@@ -96,14 +96,14 @@ Follow these steps to initialize the development environment:
 -   Node.js 18.x or higher
 -   npm 10.x or higher
 -   A registered Firebase Project
--   A TiDB Cloud Cluster (or local MySQL instance)
+-   A Supabase Project
 
 ### Setup Procedure
 
 1.  **Clone the Repository**
     ```bash
-    git clone https://github.com/shagyeeen/Urban-Nova.git
-    cd urban-nova-ai
+    git clone https://github.com/shagyeeen/urbannova-v2.git
+    cd urbannova-v2
     ```
 
 2.  **Install Dependencies**
@@ -112,16 +112,13 @@ Follow these steps to initialize the development environment:
     ```
 
 3.  **Environment Configuration**
-    Create a `.env.local` file in the root directory and populate it with the following security credentials:
+    Create a `.env.local` file in the root directory and populate it with the following credentials:
 
     ```env
-    # TiDB Connection Parameters
-    TIDB_HOST=your_tidb_host
-    TIDB_PORT=4000
-    TIDB_USER=your_username
-    TIDB_PASSWORD=your_password
-    TIDB_DATABASE=urban_nova
-    TIDB_SSL_CA=your_ca_certificate_contents
+    # Supabase Client Configuration
+    NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+    SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 
     # Firebase Client Configuration
     NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
