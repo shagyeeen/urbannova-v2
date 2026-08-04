@@ -197,13 +197,21 @@ export default function Dashboard() {
             const base64String = reader.result as string;
             setUploadedImage(base64String);
 
+            const selectedAssetObj = assets.find((a: any) => a.id === uploadAssetId || a.asset_id === uploadAssetId);
+
             try {
                 console.log('Uplink: Initiating neural transfer...', { size: `${(base64String.length / 1024 / 1024).toFixed(2)}MB` });
 
                 const response = await fetch('/api/guard/vision', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ image: base64String }),
+                    body: JSON.stringify({ 
+                        image: base64String,
+                        assetName: selectedAssetObj?.name || '',
+                        assetType: selectedAssetObj?.type || '',
+                        district: uploadDistrict || 'Chennai',
+                        filename: file.name || ''
+                    }),
                 });
 
                 if (!response.ok) {
